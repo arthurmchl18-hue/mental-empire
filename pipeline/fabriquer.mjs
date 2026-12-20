@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Fabrique la vidéo du jour, de bout en bout :
-// sujet → Scénariste → Réalisateur → voix → calage → rendu → Contrôleur → dossier de sortie.
+// Veilleur → Directeur → Scénariste → Réalisateur → voix → calage → rendu → Contrôleur → livraison.
 //
-//   node pipeline/fabriquer.mjs                      sujet suivant de data/sujets.md
+//   node pipeline/fabriquer.mjs                      veille, choix du Directeur, puis tout le reste
 //   node pipeline/fabriquer.mjs --sujet "Nike : ..."  sujet imposé
 //   node pipeline/fabriquer.mjs --scenario f.json --decoupage g.json   sans appeler Claude (test)
 import {execFileSync} from 'node:child_process';
 import {mkdir, readFile, writeFile, copyFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
+import './env.mjs';
 import {runAgent} from './agent.mjs';
-import {scenarioSchema, decoupageSchema, controleSchema} from './schemas.mjs';
+import {scenarioSchema, decoupageSchema, controleSchema, veilleSchema, directeurSchema} from './schemas.mjs';
+import {lireBacklog, mettreAJour} from './backlog.mjs';
 import {genererVoix} from './voix.mjs';
 import {caler, verifierCouverture} from './caler.mjs';
 import {verifierDecoupage} from './verifier.mjs';
@@ -22,40 +24,45 @@ const arg = (nom) => {
 };
 const log = (...m) => console.log(`[${new Date().toLocaleTimeString('fr-FR')}]`, ...m);
 
-// Charge les variables du fichier .env (clés ElevenLabs), s'il existe.
-if (existsSync(path.join(ROOT, '.env'))) {
-  for (const l of (await readFile(path.join(ROOT, '.env'), 'utf8')).split('\n')) {
-    const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-  }
-}
-
-async function sujetSuivant() {
-  const f = path.join(ROOT, 'data', 'sujets.md');
-  const lignes = (await readFile(f, 'utf8')).split('\n');
-  const i = lignes.findIndex((l) => l.startsWith('- [ ] '));
-  if (i === -1) throw new Error('Plus aucun sujet libre dans data/sujets.md');
-  return {sujet: lignes[i].slice(6).trim(), marquer: async () => {
-    lignes[i] = lignes[i].replace('- [ ] ', `- [x] (${id}) `);
-    await writeFile(f, lignes.join('\n'));
-  }};
-}
-
 const id = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+let marquer = async () => {};
 const sortie = path.join(ROOT, 'sortie', id);
 const publicRun = path.join(ROOT, 'public', 'runs', id);
 await mkdir(sortie, {recursive: true});
 await mkdir(publicRun, {recursive: true});
 
-// 1. Sujet et script
+// 1. Veille, choix du sujet et script
 let scenario;
-let marquer = async () => {};
+let directeur = null;
 if (arg('scenario')) scenario = JSON.parse(await readFile(arg('scenario'), 'utf8'));
 else {
-  const s = arg('sujet') ? {sujet: arg('sujet')} : await sujetSuivant();
-  marquer = s.marquer ?? marquer;
-  log('Sujet :', s.sujet);
-  scenario = await runAgent('scenariste', {sujet: s.sujet}, scenarioSchema);
+  const backlog = await lireBacklog();
+  let sujet = arg('sujet');
+  let brief = '';
+  if (!sujet) {
+    let veille = {propositions: [], tendances: [], notes_liens: []};
+    try {
+      const liens = await readFile(path.join(ROOT, 'data', 'liens.md'), 'utf8').catch(() => '');
+      log('Veilleur : recherche de sujets…');
+      veille = await runAgent(
+        'veilleur',
+        {date: new Date().toLocaleDateString('fr-FR', {dateStyle: 'full'}), deja_traites: backlog.traites, en_attente: backlog.libres.slice(0, 15), liens},
+        veilleSchema,
+        {outils: ['WebSearch', 'WebFetch']},
+      );
+      await writeFile(path.join(ROOT, 'data', 'veille', `${id}.json`), JSON.stringify(veille, null, 2));
+    } catch (e) {
+      log('Veille impossible, on continue sans :', e.message.split('\n')[0]);
+    }
+    const consignes = await readFile(path.join(ROOT, 'data', 'consignes.md'), 'utf8').catch(() => '');
+    directeur = await runAgent('directeur', {veille, en_attente: backlog.libres.slice(0, 15), deja_traites: backlog.traites.slice(-10), consignes}, directeurSchema);
+    sujet = directeur.sujet;
+    brief = directeur.brief;
+    log('Directeur :', directeur.rapport);
+  }
+  log('Sujet :', sujet);
+  scenario = await runAgent('scenariste', {sujet, brief}, scenarioSchema);
+  marquer = () => mettreAJour(sujet, id, directeur?.a_ajouter ?? []);
 }
 await writeFile(path.join(sortie, 'scenario.json'), JSON.stringify(scenario, null, 2));
 log('Script :', scenario.titre, `(${scenario.script.split(/\s+/).length} mots)`);
@@ -103,7 +110,9 @@ await writeFile(
   path.join(sortie, 'publication.txt'),
   `${controle.ok ? 'PRÊTE À PUBLIER' : 'À VÉRIFIER : ' + controle.problemes.join(' ; ')}\n\n` +
     `Titre : ${scenario.titre}\n\nDescription :\n${controle.description}\n\n${controle.hashtags.join(' ')}\n\n` +
-    `Son conseillé : ${controle.son_conseille}\nDurée : ${rapport.duree_secondes} s\n\nSources :\n- ${scenario.sources.join('\n- ')}\n`,
+    `Son conseillé : ${controle.son_conseille}\nDurée : ${rapport.duree_secondes} s\n\n` +
+    (directeur ? `Choix du Directeur : ${directeur.rapport}\n\n` : '') +
+    `Sources :\n- ${scenario.sources.join('\n- ')}\n`,
 );
 
 // 6. Copie vers le dossier de livraison (synchronisé avec le téléphone), si configuré
