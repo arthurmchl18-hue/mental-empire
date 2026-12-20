@@ -1,11 +1,17 @@
 // Format d'un découpage plan par plan. L'agent script produira ce JSON.
-export type Shot =
-  | {type: 'word'; text: string; duration: number}
-  | {type: 'statement'; text: string; highlight?: string; duration: number}
-  | {type: 'spotlight'; text: string; duration: number}
-  | {type: 'grid'; title: string; caption?: string; red?: number; duration: number}
-  | {type: 'counter'; from: number; to: number; prefix?: string; suffix?: string; caption?: string; duration: number}
-  | {type: 'ring'; label: string; caption?: string; duration: number};
+export type Bg = 'floor' | 'particles' | 'tunnel' | 'rays';
+export type Scene = 'house' | 'box' | 'coins' | 'chart' | 'stairs' | 'crowd' | 'door';
+
+type Base = {duration: number; bg?: Bg};
+export type Shot = Base &
+  (
+    | {type: 'word'; text: string}
+    | {type: 'statement'; text: string; highlight?: string; scene?: Scene}
+    | {type: 'spotlight'; text: string}
+    | {type: 'grid'; title: string; caption?: string; red?: number}
+    | {type: 'counter'; from: number; to: number; prefix?: string; suffix?: string; caption?: string}
+    | {type: 'ring'; label: string; caption?: string}
+  );
 
 export type Storyboard = {title: string; fps: number; shots: Shot[]};
 

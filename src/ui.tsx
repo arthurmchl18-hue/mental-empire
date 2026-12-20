@@ -15,7 +15,7 @@ export const FontFace: React.FC = () => (
 
 // Fond commun : noir profond, halo rouge discret, vignette.
 export const Backdrop: React.FC<{tint?: number}> = ({tint = 0.18}) => (
-  <AbsoluteFill style={{background: '#040404'}}>
+  <AbsoluteFill>
     <AbsoluteFill
       style={{
         background: `radial-gradient(ellipse 70% 45% at 50% 42%, rgba(120,10,20,${tint}) 0%, rgba(0,0,0,0) 70%)`,

@@ -1,7 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {Backdrop, Figure, FONT, GlowRing, RED, usePunch, WHITE} from './ui';
-import type {Shot} from './storyboard';
+import type {Shot, Scene} from './storyboard';
+import {SceneView} from './scenes';
 
 const W = 1080;
 const H = 1920;
@@ -44,64 +45,100 @@ const BigText: React.FC<{text: string; size: number; top?: number; color?: strin
   );
 };
 
-// Gros mot seul, avec un anneau rouge qui se dessine derrière.
+// Gros mot seul : lettres qui tombent une à une, décalage rouge façon glitch.
 const WordShot: React.FC<{text: string}> = ({text}) => {
   const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
   const ring = interpolate(frame, [0, 18], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const size = text.length > 8 ? 150 : 190;
+  const glitch = frame < 8 ? (frame % 2 ? 14 : -10) : Math.sin(frame * 1.7) * 2;
+  const letters = text.split('');
+  const row = (color: string, dx: number, op: number) => (
+    <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translateX(${dx}px)`, opacity: op}}>
+      {letters.map((l, i) => {
+        const sp = spring({frame: frame - i * 1.5, fps, config: {damping: 12, stiffness: 200}});
+        return (
+          <span key={i} style={{display: 'inline-block', fontFamily: FONT, fontWeight: 900, fontSize: size, letterSpacing: -2, color, transform: `translateY(${(1 - sp) * -160}px) scale(${0.6 + 0.4 * sp})`, opacity: sp}}>
+            {l}
+          </span>
+        );
+      })}
+    </div>
+  );
   return (
     <AbsoluteFill>
       <Backdrop tint={0.3} />
       <Svg>
-        <GlowRing cx={W / 2} cy={H / 2} r={330} progress={ring} width={6} />
+        <GlowRing cx={W / 2} cy={H / 2} r={330 + Math.sin(frame / 6) * 8} progress={ring} width={6} />
       </Svg>
-      <BigText text={text} size={size} />
+      {row(RED, glitch, 0.7)}
+      {row(WHITE, 0, 1)}
     </AbsoluteFill>
   );
 };
 
-// Phrase alignée à gauche, mot par mot, mot clé en rouge.
-const StatementShot: React.FC<{text: string; highlight?: string; frames: number}> = ({text, highlight, frames}) => {
+// Phrase qui s'écrit mot par mot avec impact, scène animée au-dessus si fournie.
+const StatementShot: React.FC<{text: string; highlight?: string; frames: number; scene?: Scene}> = ({text, highlight, frames, scene}) => {
   const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
   const words = text.split(' ');
-  const span = frames * 0.55;
+  const span = frames * 0.6;
+  const hiIndex = words.findIndex((w) => w === highlight);
+  const hiStart = hiIndex >= 0 ? (hiIndex / words.length) * span : 9999;
+  const shake = frame > hiStart && frame < hiStart + 6 ? Math.sin(frame * 3) * 6 : 0;
   return (
-    <AbsoluteFill>
-      <Backdrop tint={0.08} />
+    <AbsoluteFill style={{transform: `translate(${shake}px, ${-shake / 2}px)`}}>
+      <Backdrop tint={0.12} />
+      {scene ? (
+        <Svg>
+          <g transform="translate(0 160)">
+            <SceneView scene={scene} />
+          </g>
+        </Svg>
+      ) : null}
       <div
         style={{
           position: 'absolute',
-          left: 110,
-          right: 110,
-          top: 0,
-          bottom: 0,
+          left: 100,
+          right: 100,
+          top: scene ? 1130 : 0,
+          bottom: scene ? 160 : 0,
           display: 'flex',
           flexWrap: 'wrap',
           alignContent: 'center',
+          justifyContent: scene ? 'center' : 'flex-start',
           fontFamily: FONT,
           fontWeight: 800,
-          fontSize: 96,
+          fontSize: scene ? 84 : 100,
           lineHeight: 1.12,
           letterSpacing: -1,
+          textAlign: scene ? 'center' : 'left',
         }}
       >
         {words.map((w, i) => {
           const start = (i / words.length) * span;
-          const o = interpolate(frame, [start, start + 4], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-          const y = interpolate(frame, [start, start + 6], [24, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-          const isHi = highlight && w === highlight;
+          const sp = spring({frame: frame - start, fps, config: {damping: 13, stiffness: 220}});
+          const isHi = i === hiIndex;
+          const under = interpolate(frame, [start + 4, start + 12], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+          const pulse = isHi ? 1 + 0.04 * Math.sin((frame - start) / 3) * (frame > start ? 1 : 0) : 1;
           return (
             <span
               key={i}
               style={{
-                opacity: o,
-                transform: `translateY(${y}px)`,
-                marginRight: 26,
+                position: 'relative',
+                display: 'inline-block',
+                opacity: Math.min(1, sp * 1.5),
+                transform: `translateY(${(1 - sp) * 40}px) scale(${(isHi ? 1.6 - 0.6 * sp : 1.25 - 0.25 * sp) * pulse})`,
+                filter: `blur(${(1 - sp) * 8}px)`,
+                marginRight: 24,
                 color: isHi ? RED : WHITE,
-                textShadow: isHi ? `0 0 26px ${RED}` : 'none',
+                textShadow: isHi ? `0 0 28px ${RED}` : '0 0 18px rgba(255,255,255,0.18)',
               }}
             >
               {w}
+              {isHi ? (
+                <span style={{position: 'absolute', left: 0, bottom: -6, height: 8, width: `${under * 100}%`, background: RED, boxShadow: `0 0 16px ${RED}`}} />
+              ) : null}
             </span>
           );
         })}
@@ -158,7 +195,7 @@ const GridShot: React.FC<{title: string; caption?: string; red: number}> = ({tit
         <g key={i} opacity={o}>
           <Figure
             x={240 + c * 200}
-            y={720 + r * 230}
+            y={680 + r * 212}
             scale={0.78}
             color={isRed ? RED : '#d8d8d8'}
             glow={isRed}
@@ -265,7 +302,7 @@ export const ShotView: React.FC<{shot: Shot; frames: number}> = ({shot, frames})
     case 'word':
       return <WordShot text={shot.text} />;
     case 'statement':
-      return <StatementShot text={shot.text} highlight={shot.highlight} frames={frames} />;
+      return <StatementShot text={shot.text} highlight={shot.highlight} frames={frames} scene={shot.scene} />;
     case 'spotlight':
       return <SpotlightShot text={shot.text} />;
     case 'grid':
