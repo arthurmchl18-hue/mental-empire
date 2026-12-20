@@ -39,10 +39,11 @@ export const Figure: React.FC<{x: number; y: number; scale?: number; color?: str
     <rect x={-24} y={-204} width={48} height={118} rx={24} fill={color} />
     <rect x={-22} y={-98} width={18} height={98} rx={9} fill={color} />
     <rect x={4} y={-98} width={18} height={98} rx={9} fill={color} />
+    <rect x={-40} y={-200} width={16} height={92} rx={8} fill={color} transform="rotate(6 -32 -200)" />
     {armUp ? (
-      <rect x={20} y={-250} width={14} height={80} rx={7} fill={color} transform="rotate(-25 27 -190)" />
+      <rect x={24} y={-200} width={16} height={92} rx={8} fill={color} transform="rotate(-150 32 -200)" />
     ) : (
-      <rect x={26} y={-196} width={14} height={84} rx={7} fill={color} transform="rotate(-8 33 -196)" />
+      <rect x={24} y={-200} width={16} height={92} rx={8} fill={color} transform="rotate(-6 32 -200)" />
     )}
   </g>
 );

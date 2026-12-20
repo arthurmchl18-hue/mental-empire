@@ -55,10 +55,10 @@ const Particles: React.FC = () => {
 // Anneaux qui s'ouvrent depuis le centre, effet tunnel.
 const Tunnel: React.FC = () => {
   const frame = useCurrentFrame();
-  const rings = Array.from({length: 9}, (_, i) => {
-    const t = ((i / 9 + frame / 90) % 1);
+  const rings = Array.from({length: 5}, (_, i) => {
+    const t = ((i / 5 + frame / 170) % 1);
     const r = 40 + t ** 1.8 * 1300;
-    return <circle key={i} cx={W / 2} cy={H / 2} r={r} fill="none" stroke={i % 3 === 0 ? RED : '#fff'} strokeOpacity={(1 - t) * 0.35} strokeWidth={2 + t * 10} />;
+    return <circle key={i} cx={W / 2} cy={H / 2} r={r} fill="none" stroke={i % 3 === 0 ? RED : '#fff'} strokeOpacity={(1 - t) * 0.12} strokeWidth={2 + t * 4} />;
   });
   return (
     <svg width={W} height={H} style={{position: 'absolute', inset: 0}}>
@@ -77,7 +77,7 @@ const Rays: React.FC = () => {
         key={i}
         points={`${W / 2 - 18},-40 ${W / 2 + 18},-40 ${W / 2 + 140},${H} ${W / 2 - 140},${H}`}
         fill={i === 2 ? RED : '#fff'}
-        opacity={i === 2 ? 0.1 : 0.05}
+        opacity={i === 2 ? 0.06 : 0.03}
         transform={`rotate(${a} ${W / 2} -40)`}
       />
     );

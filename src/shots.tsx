@@ -51,7 +51,7 @@ const WordShot: React.FC<{text: string}> = ({text}) => {
   const {fps} = useVideoConfig();
   const ring = interpolate(frame, [0, 18], [0, 1], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const size = text.length > 8 ? 150 : 190;
-  const glitch = frame < 8 ? (frame % 2 ? 14 : -10) : Math.sin(frame * 1.7) * 2;
+  const glitch = frame % 2 ? 14 : -10;
   const letters = text.split('');
   const row = (color: string, dx: number, op: number) => (
     <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translateX(${dx}px)`, opacity: op}}>
@@ -69,9 +69,9 @@ const WordShot: React.FC<{text: string}> = ({text}) => {
     <AbsoluteFill>
       <Backdrop tint={0.3} />
       <Svg>
-        <GlowRing cx={W / 2} cy={H / 2} r={330 + Math.sin(frame / 6) * 8} progress={ring} width={6} />
+        <GlowRing cx={W / 2} cy={H / 2} r={330} progress={ring} width={6} />
       </Svg>
-      {row(RED, glitch, 0.7)}
+      {frame < 8 ? row(RED, glitch, 0.7) : null}
       {row(WHITE, 0, 1)}
     </AbsoluteFill>
   );
@@ -96,6 +96,7 @@ const StatementShot: React.FC<{text: string; highlight?: string; frames: number;
           </g>
         </Svg>
       ) : null}
+      <AbsoluteFill style={{background: scene ? 'linear-gradient(180deg, rgba(0,0,0,0) 52%, rgba(0,0,0,0.85) 62%, rgba(0,0,0,0.85) 100%)' : 'radial-gradient(ellipse 80% 40% at 50% 50%, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 100%)'}} />
       <div
         style={{
           position: 'absolute',

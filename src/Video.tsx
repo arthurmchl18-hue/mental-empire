@@ -7,7 +7,7 @@ import {ShotView} from './shots';
 import type {Storyboard} from './storyboard';
 
 const defaultBg = (s: Shot): Bg =>
-  s.bg ?? ({word: 'tunnel', statement: s.type === 'statement' && s.scene ? 'rays' : 'particles', spotlight: 'particles', grid: 'floor', counter: 'tunnel', ring: 'floor'} as const)[s.type];
+  s.bg ?? ({word: 'particles', statement: s.type === 'statement' && s.scene ? 'rays' : 'particles', spotlight: 'particles', grid: 'floor', counter: 'particles', ring: 'floor'} as const)[s.type];
 
 // Entrée « whip » : le plan arrive en glissant avec un flou de mouvement.
 const Whip: React.FC<{dir: number; children: React.ReactNode}> = ({dir, children}) => {
