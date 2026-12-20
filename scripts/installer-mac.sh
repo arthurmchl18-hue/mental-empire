@@ -10,7 +10,7 @@ MINUTE="${MINUTE:-30}"
 
 echo "== 1. Vérifications"
 command -v node >/dev/null || { echo "Node.js manque : installe-le depuis https://nodejs.org (version LTS), puis relance."; exit 1; }
-command -v claude >/dev/null || { echo "Claude Code manque : lance « npm install -g @anthropic-ai/claude-code », puis « claude » une fois pour te connecter, puis relance."; exit 1; }
+command -v claude >/dev/null || { echo "Claude Code manque : lance « curl -fsSL https://claude.ai/install.sh | bash », ferme et rouvre le Terminal, lance « claude » une fois pour te connecter, puis relance."; exit 1; }
 echo "Node $(node -v), Claude Code $(claude --version 2>/dev/null | head -1)"
 
 echo "== 2. Bibliothèques du projet"
@@ -28,7 +28,7 @@ fi
 
 echo "== 4. Lancement automatique le soir"
 chmod +x scripts/lancer.sh
-CHEMIN="$(dirname "$(command -v node)"):$(dirname "$(command -v claude)"):/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+CHEMIN="$(dirname "$(command -v node)"):$(dirname "$(command -v claude)"):$HOME/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 AGENTS="$HOME/Library/LaunchAgents"
 mkdir -p "$AGENTS"
 
