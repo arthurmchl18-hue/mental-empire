@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, interpolate, useCurrentFrame, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, Easing} from 'remotion';
 import {MovingBg, Grain} from './backgrounds';
 import type {Shot, Bg} from './storyboard';
 import {CameraPush, FontFace} from './ui';
@@ -28,8 +28,9 @@ export const Video: React.FC<{storyboard: Storyboard}> = ({storyboard}) => {
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <FontFace />
+      {storyboard.audio ? <Audio src={staticFile(storyboard.audio)} /> : null}
       {storyboard.shots.map((shot, i) => {
-        const frames = Math.round(shot.duration * storyboard.fps);
+        const frames = Math.max(1, Math.round(shot.duration * storyboard.fps));
         const seq = (
           <Sequence key={i} from={from} durationInFrames={frames}>
             <MovingBg bg={defaultBg(shot)} />

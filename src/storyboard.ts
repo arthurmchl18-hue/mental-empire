@@ -13,7 +13,7 @@ export type Shot = Base &
     | {type: 'ring'; label: string; caption?: string}
   );
 
-export type Storyboard = {title: string; fps: number; shots: Shot[]};
+export type Storyboard = {title: string; fps: number; shots: Shot[]; audio?: string};
 
 export const totalFrames = (sb: Storyboard) =>
-  sb.shots.reduce((acc, s) => acc + Math.round(s.duration * sb.fps), 0);
+  sb.shots.reduce((acc, s) => acc + Math.max(1, Math.round(s.duration * sb.fps)), 0);

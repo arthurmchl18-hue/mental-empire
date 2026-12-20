@@ -1,0 +1,145 @@
+{
+  "shots": [
+    {
+      "say": "Cinq mille cent vingt-sept.",
+      "type": "counter",
+      "from": 0,
+      "to": 5127,
+      "caption": "prototypes"
+    },
+    {
+      "say": "C'est le nombre de prototypes ratés avant que ça marche.",
+      "type": "statement",
+      "text": "5 127 prototypes ratés avant que ça marche.",
+      "highlight": "ratés",
+      "scene": "box"
+    },
+    {
+      "say": "Fin des années soixante-dix, James Dyson est agacé.",
+      "type": "word",
+      "text": "1978."
+    },
+    {
+      "say": "Son aspirateur perd sa puissance dès que le sac se remplit.",
+      "type": "statement",
+      "text": "Son aspirateur perd toute sa puissance.",
+      "highlight": "puissance.",
+      "scene": "house"
+    },
+    {
+      "say": "Alors il a une idée : un aspirateur sans sac.",
+      "type": "spotlight",
+      "text": "SANS SAC."
+    },
+    {
+      "say": "Il s'enferme dans son atelier.",
+      "type": "statement",
+      "text": "Il s'enferme dans son atelier.",
+      "highlight": "atelier.",
+      "scene": "door"
+    },
+    {
+      "say": "Premier prototype : raté.",
+      "type": "ring",
+      "label": "RATÉ",
+      "caption": "Premier prototype."
+    },
+    {
+      "say": "Dixième : raté.",
+      "type": "word",
+      "text": "10. RATÉ."
+    },
+    {
+      "say": "Centième : toujours raté.",
+      "type": "statement",
+      "text": "Centième : toujours raté.",
+      "highlight": "raté."
+    },
+    {
+      "say": "Pendant cinq ans, il recommence. Encore et encore.",
+      "type": "statement",
+      "text": "Cinq ans. Encore et encore.",
+      "highlight": "encore.",
+      "scene": "stairs"
+    },
+    {
+      "say": "Il s'endette.",
+      "type": "word",
+      "text": "DETTES."
+    },
+    {
+      "say": "Sa femme donne des cours de dessin pour faire vivre la famille.",
+      "type": "statement",
+      "text": "Sa femme fait vivre la famille.",
+      "highlight": "famille.",
+      "scene": "house"
+    },
+    {
+      "say": "Et quand il présente enfin son invention, les grands fabricants lui ferment la porte.",
+      "type": "statement",
+      "text": "Les grands fabricants lui ferment la porte.",
+      "highlight": "porte.",
+      "scene": "crowd"
+    },
+    {
+      "say": "Personne ne veut d'un aspirateur sans sac.",
+      "type": "grid",
+      "title": "PERSONNE N'EN VEUT.",
+      "caption": "Aucun fabricant.",
+      "red": 0
+    },
+    {
+      "say": "Alors il le fabrique lui-même.",
+      "type": "spotlight",
+      "text": "SEUL."
+    },
+    {
+      "say": "En mille neuf cent quatre-vingt-treize, son aspirateur sort au Royaume-Uni.",
+      "type": "word",
+      "text": "1993."
+    },
+    {
+      "say": "Deux ans plus tard, c'est le plus vendu du pays.",
+      "type": "statement",
+      "text": "Deux ans plus tard : le plus vendu du pays.",
+      "highlight": "vendu",
+      "scene": "chart"
+    },
+    {
+      "say": "Aujourd'hui, Dyson est un empire mondial.",
+      "type": "word",
+      "text": "DYSON."
+    },
+    {
+      "say": "Retiens bien ça.",
+      "type": "statement",
+      "text": "Retiens bien ça.",
+      "highlight": "ça."
+    },
+    {
+      "say": "Chaque échec n'était pas une défaite. C'était un prototype.",
+      "type": "statement",
+      "text": "Chaque échec n'était pas une défaite. C'était un prototype.",
+      "highlight": "prototype.",
+      "scene": "stairs"
+    },
+    {
+      "say": "Toi, tu en es à combien ? Trois ? Dix ?",
+      "type": "ring",
+      "label": "TOI ?",
+      "caption": "Tu en es à combien ?"
+    },
+    {
+      "say": "Il en a fallu cinq mille cent vingt-sept.",
+      "type": "grid",
+      "title": "5 127 ESSAIS",
+      "caption": "pour un seul succès.",
+      "red": 1
+    },
+    {
+      "say": "Alors continue.",
+      "type": "spotlight",
+      "text": "CONTINUE."
+    }
+  ]
+}
