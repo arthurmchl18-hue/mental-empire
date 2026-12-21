@@ -37,7 +37,14 @@ export async function genererVoix(script, fichierMp3) {
     body: JSON.stringify({
       text: script,
       model_id: process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
-      voice_settings: {stability: 0.45, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true},
+      // Réglages « conteur intense » : moins de stabilité = plus d'émotion, débit un peu plus rapide.
+      voice_settings: {
+        stability: Number(process.env.VOIX_STABILITE ?? 0.3),
+        similarity_boost: 0.8,
+        style: Number(process.env.VOIX_STYLE ?? 0.55),
+        speed: Number(process.env.VOIX_VITESSE ?? 1.1),
+        use_speaker_boost: true,
+      },
     }),
   });
   if (!rep.ok) throw new Error(`ElevenLabs : ${rep.status} ${await rep.text()}`);
@@ -53,5 +60,35 @@ export async function genererVoix(script, fichierMp3) {
     t1: al.character_end_times_seconds[m.fin - 1],
   }));
   const duree = al.character_end_times_seconds.at(-1) + 0.6;
-  return {audio: fichierMp3, mots: temps, duree};
+  return compacter({audio: fichierMp3, mots: temps, duree});
+}
+
+// Raccourcit les blancs entre les mots (rythme plus serré) et recale le minutage.
+// L'audio n'est pas modifié : on garde la liste des morceaux à jouer, et le moteur
+// d'animation enchaîne ces morceaux (`segments` : début, fin dans le fichier, en secondes).
+export function compacter(voix, {maxPause = 0.12, maxFinPhrase = 0.22} = {}) {
+  const m = voix.mots;
+  const garder = [];
+  let debut = Math.max(0, m[0].t0 - 0.05);
+  for (let i = 0; i < m.length - 1; i++) {
+    const max = /[.!?:]$/.test(m[i].mot) ? maxFinPhrase : maxPause;
+    const trou = m[i + 1].t0 - m[i].t1;
+    if (trou > max + 0.03) {
+      garder.push([debut, m[i].t1 + max / 2]);
+      debut = m[i + 1].t0 - max / 2;
+    }
+  }
+  garder.push([debut, m.at(-1).t1 + 0.5]);
+  // Nouveau temps = ancien temps moins tout ce qui a été coupé avant.
+  const decale = (t) => {
+    let enleve = garder[0][0];
+    for (let j = 1; j < garder.length && garder[j][0] <= t; j++) enleve += garder[j][0] - garder[j - 1][1];
+    return t - enleve;
+  };
+  return {
+    ...voix,
+    segments: garder.map(([a, b]) => [Number(a.toFixed(3)), Number(b.toFixed(3))]),
+    mots: m.map((x) => ({...x, t0: decale(x.t0), t1: decale(x.t1)})),
+    duree: garder.reduce((acc, [x, y]) => acc + (y - x), 0) + 0.3,
+  };
 }

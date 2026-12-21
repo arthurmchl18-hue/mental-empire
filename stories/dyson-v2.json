@@ -1,0 +1,191 @@
+{
+ "shots": [
+  {
+   "type": "counter",
+   "say": "Cinq mille cent vingt-sept.",
+   "from": 0,
+   "to": 5127,
+   "caption": "prototypes"
+  },
+  {
+   "type": "objet",
+   "say": "C'est le nombre de prototypes ratés",
+   "motif": "eclats",
+   "rouge": true,
+   "highlight": "ratés"
+  },
+  {
+   "type": "objet",
+   "say": "avant que ça marche.",
+   "motif": "ampoule"
+  },
+  {
+   "type": "objet",
+   "say": "Fin des années soixante-dix,",
+   "motif": "horloge"
+  },
+  {
+   "type": "objet",
+   "say": "James Dyson est agacé.",
+   "motif": "tete"
+  },
+  {
+   "type": "objet",
+   "say": "Son aspirateur perd sa puissance",
+   "motif": "aspirateur"
+  },
+  {
+   "type": "objet",
+   "say": "dès que le sac se remplit.",
+   "motif": "fleche_bas"
+  },
+  {
+   "type": "objet",
+   "say": "Alors il a une idée :",
+   "motif": "cerveau",
+   "highlight": "idée"
+  },
+  {
+   "type": "objet",
+   "say": "un aspirateur sans sac.",
+   "motif": "atome"
+  },
+  {
+   "type": "objet",
+   "say": "Il s'enferme dans son atelier.",
+   "motif": "maison"
+  },
+  {
+   "type": "objet",
+   "say": "Premier prototype : raté.",
+   "motif": "engrenage",
+   "highlight": "raté."
+  },
+  {
+   "type": "objet",
+   "say": "Dixième : raté.",
+   "motif": "eclats"
+  },
+  {
+   "type": "objet",
+   "say": "Centième : toujours raté.",
+   "motif": "labyrinthe",
+   "rouge": true,
+   "highlight": "raté."
+  },
+  {
+   "type": "objet",
+   "say": "Pendant cinq ans, il recommence.",
+   "motif": "sablier"
+  },
+  {
+   "type": "objet",
+   "say": "Encore et encore.",
+   "motif": "escalier"
+  },
+  {
+   "type": "objet",
+   "say": "Il s'endette.",
+   "motif": "billets",
+   "rouge": true,
+   "highlight": "s'endette."
+  },
+  {
+   "type": "objet",
+   "say": "Sa femme donne des cours de dessin",
+   "motif": "livre"
+  },
+  {
+   "type": "objet",
+   "say": "pour faire vivre la famille.",
+   "motif": "duo"
+  },
+  {
+   "type": "objet",
+   "say": "Et quand il présente enfin son invention,",
+   "motif": "personnage"
+  },
+  {
+   "type": "objet",
+   "say": "les grands fabricants lui ferment la porte.",
+   "motif": "porte",
+   "highlight": "porte."
+  },
+  {
+   "type": "objet",
+   "say": "Personne ne veut d'un aspirateur sans sac.",
+   "motif": "solitude"
+  },
+  {
+   "type": "objet",
+   "say": "Alors il le fabrique lui-même.",
+   "motif": "usine",
+   "highlight": "lui-même."
+  },
+  {
+   "type": "word",
+   "say": "En mille neuf cent quatre-vingt-treize,",
+   "text": "1993."
+  },
+  {
+   "type": "objet",
+   "say": "son aspirateur sort au Royaume-Uni.",
+   "motif": "magasin"
+  },
+  {
+   "type": "objet",
+   "say": "Deux ans plus tard,",
+   "motif": "horloge"
+  },
+  {
+   "type": "objet",
+   "say": "c'est le plus vendu du pays.",
+   "motif": "graphique",
+   "highlight": "vendu"
+  },
+  {
+   "type": "objet",
+   "say": "Aujourd'hui, Dyson est un empire mondial.",
+   "motif": "globe",
+   "highlight": "empire"
+  },
+  {
+   "type": "objet",
+   "say": "Retiens bien ça.",
+   "motif": "cle"
+  },
+  {
+   "type": "objet",
+   "say": "Chaque échec n'était pas une défaite.",
+   "motif": "diamant",
+   "highlight": "défaite."
+  },
+  {
+   "type": "objet",
+   "say": "C'était un prototype.",
+   "motif": "ampoule"
+  },
+  {
+   "type": "objet",
+   "say": "Toi, tu en es à combien ?",
+   "motif": "cible",
+   "highlight": "Toi,"
+  },
+  {
+   "type": "objet",
+   "say": "Trois ? Dix ?",
+   "motif": "fusee"
+  },
+  {
+   "type": "objet",
+   "say": "Il en a fallu cinq mille cent vingt-sept.",
+   "motif": "montagne",
+   "highlight": "cinq"
+  },
+  {
+   "type": "spotlight",
+   "say": "Alors continue.",
+   "text": "CONTINUE."
+  }
+ ]
+}

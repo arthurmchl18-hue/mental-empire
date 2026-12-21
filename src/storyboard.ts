@@ -11,9 +11,13 @@ export type Shot = Base &
     | {type: 'grid'; title: string; caption?: string; red?: number}
     | {type: 'counter'; from: number; to: number; prefix?: string; suffix?: string; caption?: string}
     | {type: 'ring'; label: string; caption?: string}
+    | {type: 'objet'; motif: string; rouge?: boolean}
   );
 
-export type Storyboard = {title: string; fps: number; shots: Shot[]; audio?: string};
+// Sous-titres : un mot à la fois, calé sur la voix (début en secondes).
+export type Mot = {w: string; t: number; rouge?: boolean};
+
+export type Storyboard = {title: string; fps: number; shots: Shot[]; audio?: string; segments?: [number, number][]; musique?: string; mots?: Mot[]};
 
 export const totalFrames = (sb: Storyboard) =>
   sb.shots.reduce((acc, s) => acc + Math.max(1, Math.round(s.duration * sb.fps)), 0);

@@ -35,10 +35,14 @@ Les vidéos et leur texte de publication arrivent dans `DOSSIER_LIVRAISON` (par 
 
 - Chaque soir : `node pipeline/fabriquer.mjs` (ou `--sujet "Marque : angle"` pour imposer un sujet).
 - Le dimanche : `node pipeline/analyser.mjs`.
+- Bibliothèque des visuels 3D : `src/three/motifs.ts` (aperçu : `npx remotion studio src/index.tsx`, composition « Planche »). Catalogue lu par le Réalisateur : `agents/motifs.json`.
+- Test de la v2 avec la vraie voix : `node pipeline/fabriquer.mjs --scenario stories/dyson-scenario.json --decoupage stories/dyson-v2.json`.
 - Test sans Claude ni voix : `node pipeline/fabriquer.mjs --scenario stories/dyson-scenario.json --decoupage stories/dyson-decoupage.json`.
 - Résultat dans `sortie/<date>/` : `video.mp4` et `publication.txt`.
 
 ## Ce qu'Arthur peut déposer
+
+- `public/musique/` : musiques de fond libres de droits (mp3). Une est choisie au hasard pour chaque vidéo.
 
 - `data/liens.md` : liens TikTok qui marchent, pour le Veilleur.
 - `data/sujets.md` : idées de sujets, une par ligne (`- [ ] Marque : angle`).

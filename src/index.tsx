@@ -5,6 +5,8 @@ import {Avatar} from './Avatar';
 import {AvatarA, AvatarB, AvatarC, AvatarC2, AvatarD} from './AvatarOptions';
 import {totalFrames, type Storyboard} from './storyboard';
 import sample from '../stories/airbnb-test.json';
+import {Planche} from './Planche';
+import {NOMS_MOTIFS} from './three/motifs';
 
 const Root: React.FC = () => (
   <>
@@ -14,6 +16,7 @@ const Root: React.FC = () => (
   <Composition id="AvatarC" component={AvatarC} width={1080} height={1080} fps={30} durationInFrames={1} />
   <Composition id="AvatarC2" component={AvatarC2} width={1080} height={1080} fps={30} durationInFrames={1} />
   <Composition id="AvatarD" component={AvatarD} width={1080} height={1080} fps={30} durationInFrames={1} />
+  <Composition id="Planche" component={Planche} width={1080} height={1920} fps={30} durationInFrames={NOMS_MOTIFS.length} />
   <Composition
     id="Video"
     component={Video}

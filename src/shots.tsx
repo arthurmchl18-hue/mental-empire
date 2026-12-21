@@ -1,3 +1,4 @@
+import {Objet3D} from './Objet3D';
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
 import {Backdrop, Figure, FONT, GlowRing, RED, usePunch, WHITE} from './ui';
@@ -298,8 +299,10 @@ const RingShot: React.FC<{label: string; caption?: string}> = ({label, caption})
   );
 };
 
-export const ShotView: React.FC<{shot: Shot; frames: number}> = ({shot, frames}) => {
+export const ShotView: React.FC<{shot: Shot; frames: number; index?: number}> = ({shot, frames, index = 0}) => {
   switch (shot.type) {
+    case 'objet':
+      return <Objet3D nom={shot.motif} rouge={shot.rouge} seed={index + 1} frames={frames} />;
     case 'word':
       return <WordShot text={shot.text} />;
     case 'statement':

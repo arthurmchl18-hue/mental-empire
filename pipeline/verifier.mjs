@@ -1,9 +1,16 @@
 // Vérifications techniques du découpage, sans IA : renvoie la liste des problèmes.
 const MAX = {word: 12, spotlight: 10, label: 6, title: 20};
 
+import {MOTIFS} from './schemas.mjs';
+
 export function verifierDecoupage(shots) {
   const pb = [];
   shots.forEach((s, i) => {
+    if (s.type === 'objet') {
+      if (!MOTIFS[s.motif]) pb.push(`plan ${i + 1} (objet) : motif « ${s.motif} » inconnu`);
+      else if (i > 0 && shots[i - 1].motif === s.motif) pb.push(`plan ${i + 1} : même motif que le plan précédent`);
+    }
+    if (s.highlight && !s.say?.split(/\s+/).includes(s.highlight)) pb.push(`plan ${i + 1} : « ${s.highlight} » n'est pas un mot exact de say`);
     const n = `plan ${i + 1} (${s.type})`;
     if (!s.say?.trim()) pb.push(`${n} : « say » vide`);
     if (s.type === 'word' || s.type === 'spotlight') {
@@ -14,7 +21,7 @@ export function verifierDecoupage(shots) {
       if (!s.text) pb.push(`${n} : « text » manquant`);
       else {
         if (s.text.split(/\s+/).length > 10) pb.push(`${n} : plus de 10 mots`);
-        if (s.highlight && !s.text.split(/\s+/).includes(s.highlight)) pb.push(`${n} : « ${s.highlight} » n'est pas un mot exact du texte`);
+        
       }
     }
     if (s.type === 'grid' && (!s.title || s.title.length > MAX.title)) pb.push(`${n} : « title » manquant ou trop long`);

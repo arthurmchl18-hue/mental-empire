@@ -11,10 +11,11 @@ import {existsSync} from 'node:fs';
 import path from 'node:path';
 import './env.mjs';
 import {runAgent} from './agent.mjs';
-import {scenarioSchema, decoupageSchema, controleSchema, veilleSchema, directeurSchema} from './schemas.mjs';
+import {scenarioSchema, decoupageSchema, controleSchema, veilleSchema, directeurSchema, MOTIFS} from './schemas.mjs';
 import {lireBacklog, mettreAJour} from './backlog.mjs';
 import {genererVoix} from './voix.mjs';
-import {caler, verifierCouverture} from './caler.mjs';
+import {caler, verifierCouverture, sousTitres} from './caler.mjs';
+import {readdirSync} from 'node:fs';
 import {verifierDecoupage} from './verifier.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -23,6 +24,13 @@ const arg = (nom) => {
   return i > -1 ? process.argv[i + 1] : undefined;
 };
 const log = (...m) => console.log(`[${new Date().toLocaleTimeString('fr-FR')}]`, ...m);
+
+// Musique de fond : un fichier au hasard dans public/musique (Arthur peut y déposer les siens).
+function choisirMusique() {
+  const dossier = path.join(ROOT, 'public', 'musique');
+  const l = existsSync(dossier) ? readdirSync(dossier).filter((f) => /\.(mp3|m4a|wav)$/i.test(f)) : [];
+  return l.length ? `musique/${l[Math.floor(Math.random() * l.length)]}` : undefined;
+}
 
 const id = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
 let marquer = async () => {};
@@ -71,11 +79,11 @@ log('Script :', scenario.titre, `(${scenario.script.split(/\s+/).length} mots)`)
 let decoupage;
 if (arg('decoupage')) decoupage = JSON.parse(await readFile(arg('decoupage'), 'utf8'));
 else {
-  decoupage = await runAgent('realisateur', scenario, decoupageSchema);
+  decoupage = await runAgent('realisateur', {...scenario, motifs: MOTIFS}, decoupageSchema);
   const pb = [verifierCouverture(scenario.script, decoupage.shots), ...verifierDecoupage(decoupage.shots)].filter(Boolean);
   if (pb.length) {
     log('Découpage à corriger :', pb.join(' ; '));
-    decoupage = await runAgent('realisateur', {...scenario, corrections: pb, precedent: decoupage}, decoupageSchema);
+    decoupage = await runAgent('realisateur', {...scenario, motifs: MOTIFS, corrections: pb, precedent: decoupage}, decoupageSchema);
   }
 }
 const pbs = [verifierCouverture(scenario.script, decoupage.shots), ...verifierDecoupage(decoupage.shots)].filter(Boolean);
@@ -89,6 +97,9 @@ const storyboard = {
   title: scenario.titre,
   fps: 30,
   audio: voix.audio ? `runs/${id}/voix.mp3` : undefined,
+  segments: voix.segments,
+  musique: choisirMusique(),
+  mots: sousTitres(decoupage.shots, voix),
   shots: caler(decoupage.shots, voix),
 };
 const fichierSb = path.join(sortie, 'storyboard.json');
@@ -98,7 +109,8 @@ await writeFile(fichierSb, JSON.stringify({storyboard}, null, 2));
 const mp4 = path.join(sortie, 'video.mp4');
 log('Rendu en cours…');
 const navigateur = process.env.CHROME_PATH ? ['--browser-executable', process.env.CHROME_PATH] : [];
-execFileSync('npx', ['remotion', 'render', 'src/index.tsx', 'Video', mp4, `--props=${fichierSb}`, '--crf=22', ...navigateur], {cwd: ROOT, stdio: 'inherit'});
+const gl = ['--gl', process.env.REMOTION_GL || (process.platform === 'darwin' ? 'angle' : 'swangle')];
+execFileSync('npx', ['remotion', 'render', 'src/index.tsx', 'Video', mp4, `--props=${fichierSb}`, '--crf=22', ...gl, ...navigateur], {cwd: ROOT, stdio: 'inherit'});
 
 // 5. Contrôle et texte de publication
 const rapport = {duree_secondes: Number(voix.duree.toFixed(1)), plans: storyboard.shots.length, alertes: pbs, voix: Boolean(voix.audio)};

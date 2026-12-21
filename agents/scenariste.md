@@ -22,3 +22,11 @@ Un objet JSON conforme au schéma fourni :
 5. Aucune accusation, aucun propos diffamatoire, aucun conseil financier, rien sur la santé.
 6. Pas de nom de logo, pas de slogan déposé cité mot pour mot.
 7. Pas d'emoji, pas de hashtag, pas de didascalie : seulement le texte lu.
+
+## Rendre la vidéo captivante (le plus important)
+8. L'accroche crée une tension immédiate : un chiffre vertigineux, un paradoxe ou une scène (« Il a trente ans, zéro euro, et une idée que tout le monde trouve ridicule. »). Jamais « Aujourd'hui je vais te raconter ».
+9. Ouvre une boucle dès les 5 premières secondes (« Et ce qui s'est passé ensuite a tout changé. ») et ne la referme qu'à la fin.
+10. Une relance toutes les 10 à 15 secondes : un retournement, un chiffre, une question au spectateur (« Tu aurais abandonné, non ? »).
+11. Du concret qu'on peut voir : objets, lieux, gestes, nombres. Chaque phrase doit pouvoir s'illustrer par une image précise.
+12. Émotion : fais sentir l'enjeu (la peur, la honte, le doute, la fierté), avec des mots simples et forts.
+13. La fin est une phrase courte et frappante qui donne envie de revoir ou de partager.

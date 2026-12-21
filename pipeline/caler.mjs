@@ -29,3 +29,17 @@ export function caler(shots, voix, fps = 30) {
     return {...reste, duration: Math.max(1, fin - f[i]) / fps};
   });
 }
+
+// Sous-titres mot à mot : début de chaque mot, en rouge si c'est le `highlight` de son plan.
+export function sousTitres(shots, voix) {
+  const res = [];
+  let k = 0;
+  for (const s of shots) {
+    for (const m of mots(s.say)) {
+      const v = voix.mots[Math.min(k, voix.mots.length - 1)];
+      res.push({w: m.mot, t: Number(v.t0.toFixed(3)), ...(s.highlight && m.mot === s.highlight ? {rouge: true} : {})});
+      k++;
+    }
+  }
+  return res;
+}

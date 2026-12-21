@@ -1,4 +1,7 @@
 // Schémas JSON des sorties de chaque agent (passés à `claude -p --json-schema`).
+import {readFileSync} from 'node:fs';
+
+export const MOTIFS = JSON.parse(readFileSync(new URL('../agents/motifs.json', import.meta.url), 'utf8'));
 
 export const scenarioSchema = {
   type: 'object',
@@ -23,12 +26,14 @@ export const decoupageSchema = {
     shots: {
       type: 'array',
       minItems: 10,
-      maxItems: 40,
+      maxItems: 50,
       items: {
         type: 'object',
         required: ['type', 'say'],
         properties: {
-          type: {enum: ['word', 'statement', 'spotlight', 'grid', 'counter', 'ring']},
+          type: {enum: ['objet', 'word', 'spotlight', 'counter', 'statement', 'grid', 'ring']},
+          motif: {enum: Object.keys(MOTIFS)},
+          rouge: {type: 'boolean'},
           say: {type: 'string'},
           text: {type: 'string'},
           highlight: {type: 'string'},
