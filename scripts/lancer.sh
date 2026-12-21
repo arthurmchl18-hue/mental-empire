@@ -3,6 +3,8 @@
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p logs
 journal="logs/$(date +%Y-%m-%d)-$1.log"
+# Après une mise à jour du projet, installe les nouvelles bibliothèques.
+if [ package.json -nt node_modules/.package-lock.json ] || [ ! -d node_modules ]; then npm install --no-fund --no-audit >>"$journal" 2>&1; fi
 case "$1" in
   video)   node pipeline/fabriquer.mjs >>"$journal" 2>&1 ;;
   analyse) node pipeline/analyser.mjs >>"$journal" 2>&1 ;;
